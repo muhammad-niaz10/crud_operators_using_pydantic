@@ -115,7 +115,7 @@ def get_user(id:int):
             special characters are : {count_special_characters} 
             upper cases are : {count_upper_case}""")
     
-    return(f"user with id : {id} not found")
+    raise HTTPException(status_code=404, detail="User not found")
     
 
 with open("analyze.json","r") as f:
@@ -143,18 +143,16 @@ def analyze_user(id:int):
                 "special characters":count_special,
                 "length of text":length_of_text
         }
-            for d in data:
+            if (d["id"]!=id for d in data):
+                data.append(users_text_analyzer)
+                with open("analyze.json","w") as f:
+                    json.dump(data,f)
 
-                if users_text_analyzer["id"] != d["id"]:
-             
-                    data.append(users_text_analyzer)
-                    with open("analyze.json","w") as f:
-                        json.dump(data,f)
+            return users_text_analyzer
+
+    raise HTTPException(status_code=404, detail="User not found")
 
     
-
-    return users_text_analyzer
-
 
 
 
